@@ -1,0 +1,211 @@
+:root {
+    --magenta: #e11d74;
+    --magenta-hover: #f43f8e;
+    --magenta-active: #be125c;
+    --magenta-dark: #9d174d;
+    --bg-dark: #13151c;
+    --card-dark: #1b1e28;
+    --frame-dark: #262a38;
+    --border-dark: rgba(255, 255, 255, 0.22);
+    --text-dark: #e2e8f0;
+
+    --bg-light: #d6dbe6;
+    --card-light: #edf0f7;
+    --frame-light: #cbd5e1;
+    --border-light: rgba(15, 23, 42, 0.22);
+    --text-light: #1e293b;
+}
+
+window {
+    background: linear-gradient(to bottom, #181a24, #0f1117);
+    color: var(--text-dark);
+    padding: 16px;
+    gap: 10px;
+    widget-style: modern;
+}
+
+.theme-light {
+    background: linear-gradient(to bottom, #e2e8f0, #cbd5e1);
+    color: var(--text-light);
+}
+
+#ventana-flotante {
+    background-color: var(--card-dark);
+    title-bg: #161822;
+    title-bg-active: #25293a;
+    border-radius: 10px;
+    border: 2px solid var(--magenta);
+    padding: 16px;
+}
+
+.topbar {
+    background: linear-gradient(to right, #232736, #1a1d29);
+    border: 1px solid var(--border-dark);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.topbar-light {
+    background: linear-gradient(to right, #f8fafc, #e2e8f0);
+    border: 1px solid var(--border-light);
+    color: var(--text-light);
+}
+
+.brand {
+    color: #ff2a85;
+    font-size: 1.45;
+}
+
+.workspace {
+    background-color: transparent;
+    padding: 0px;
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.sidebar {
+    background: linear-gradient(to bottom, #202433, #161822);
+    border: 1px solid var(--border-dark);
+    border-radius: 10px;
+    padding: 10px;
+    width: 145px;
+    gap: 8px;
+}
+
+.sidebar-light {
+    background: linear-gradient(to bottom, #f1f5f9, #e2e8f0);
+    border: 1px solid var(--border-light);
+    color: var(--text-light);
+}
+
+.col {
+    background-color: transparent;
+    padding: 0px;
+    width: 39vw;
+    gap: 12px;
+}
+
+.card {
+    background: linear-gradient(to bottom, #212533, #171a24);
+    border: 1px solid var(--border-dark);
+    border-radius: 10px;
+    padding: 12px 14px;
+    gap: 8px;
+}
+
+.card-light {
+    background: linear-gradient(to bottom, #ffffff, #e9edf5);
+    border: 1px solid var(--border-light);
+    color: var(--text-light);
+}
+
+.card-hdr {
+    background: linear-gradient(to right, var(--magenta), #9d174d);
+    border-radius: 6px;
+    padding: 5px 10px;
+    margin-bottom: 4px;
+}
+
+.card-hdr-txt {
+    color: #ffffff;
+    font-size: 1.05;
+}
+
+.pill-btn {
+    background: linear-gradient(to bottom, #2e3345, #222634);
+    color: #cbd5e1;
+    border-radius: 7px;
+    padding: 6px 14px;
+
+    &:hover {
+        background: linear-gradient(to bottom, #3b4158, #2a2f40);
+    }
+    &:active {
+        background: linear-gradient(to bottom, #1f2330, #191c26);
+    }
+}
+
+.pill-btn-active {
+    background: linear-gradient(to right, var(--magenta), var(--magenta-dark));
+    color: #ffffff;
+    border-radius: 7px;
+    padding: 6px 14px;
+
+    &:hover {
+        background: linear-gradient(to right, var(--magenta-hover), var(--magenta));
+    }
+}
+
+.side-btn {
+    background: linear-gradient(to bottom, #292e3f, #1f2330);
+    color: #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 10px;
+    width: 122px;
+
+    &:hover {
+        background: linear-gradient(to bottom, #343b50, #272c3d);
+    }
+}
+
+.side-btn-active {
+    background: linear-gradient(to right, var(--magenta), var(--magenta-dark));
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 9px 10px;
+    width: 122px;
+
+    &:hover {
+        background: linear-gradient(to right, var(--magenta-hover), var(--magenta));
+    }
+}
+
+.btn-magenta {
+    background: linear-gradient(to right, var(--magenta), #be185d);
+    color: #ffffff;
+    border-radius: 7px;
+    padding: 7px 14px;
+
+    &:hover {
+        background: linear-gradient(to right, var(--magenta-hover), var(--magenta));
+    }
+    &:active {
+        background: linear-gradient(to right, var(--magenta-active), #831843);
+    }
+}
+
+.ctrl {
+    background-color: var(--frame-dark);
+    accent-color: var(--magenta);
+    border-color: rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    padding: 5px 8px;
+    width: 145px;
+
+    &:hover {
+        background-color: #32374a;
+    }
+}
+
+.ctrl-light {
+    background-color: #ffffff;
+    accent-color: var(--magenta);
+    border-color: rgba(15, 23, 42, 0.25);
+    color: var(--text-light);
+}
+
+.nota {
+    color: #94a3b8;
+}
+
+.subtitulo {
+    color: #ff5ca8;
+    font-size: 1.1;
+}
+
+
+

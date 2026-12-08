@@ -7,6 +7,7 @@ namespace lexer {
 
     enum class TokenType {
         RAW_CPP,         // Todo el código C++ normal que no se toca
+        STYLE_BLOCK,     // Contenido dentro de <style>...</style>
         TAG_OPEN,        // Ej: "<window", "<button", "<menu"
         TAG_CLOSE,       // ">"
         TAG_END,         // Ej: "</window>", "</menu>"

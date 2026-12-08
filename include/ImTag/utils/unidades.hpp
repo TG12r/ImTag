@@ -28,12 +28,19 @@ namespace ImTag {
 
         // 4. Píxeles explícitos (px)
         if (valor.size() > 2 && valor.substr(valor.size() - 2) == "px") {
-            return valor.substr(0, valor.size() - 2) + ".0f";
+            std::string numStr = valor.substr(0, valor.size() - 2);
+            if (numStr.find('.') != std::string::npos) {
+                return numStr + "f";
+            }
+            return numStr + ".0f";
         }
 
-        // 5. Si ya contiene 'f' o punto decimal (ej: "400.0f")
-        if (valor.back() == 'f' || valor.find('.') != std::string::npos) {
+        // 5. Si ya contiene 'f' o punto decimal (ej: "400.0f" o "400.5")
+        if (valor.back() == 'f') {
             return valor;
+        }
+        if (valor.find('.') != std::string::npos) {
+            return valor + "f";
         }
 
         // 6. Si es un número entero simple (ej: "400")

@@ -12,6 +12,8 @@ namespace ImTag {
                 this->linea = l;
             }
 
+            bool requiereContextoViewport() const override { return false; }
+
             std::string traducirACpp() override { return codigo; }
         };
 } // namespace ImTag

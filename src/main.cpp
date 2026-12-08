@@ -1,7 +1,9 @@
 #include "ImTag/lexer/lexer.hpp"
 #include "ImTag/parser/parser.hpp"
-#include "ImTag/tags/specificTags/cpptag.hpp"
+#include "ImTag/generator/generator.hpp"
 #include <cstdio>
+#include <exception>
+#include <filesystem>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -11,6 +13,8 @@ const char* tokenTypeToString(lexer::TokenType type) {
   switch (type) {
   case lexer::TokenType::RAW_CPP:
     return "RAW_CPP";
+  case lexer::TokenType::STYLE_BLOCK:
+    return "STYLE_BLOCK";
   case lexer::TokenType::TAG_OPEN:
     return "TAG_OPEN";
   case lexer::TokenType::TAG_CLOSE:
@@ -49,6 +53,10 @@ int main(int argc, char *argv[]) {
         outputFilename = std::string(argv[i + 1]);
         i++;
       }
+      if (arg == "--help" || arg == "-h") {
+        printf("Uso: ImTag <archivo.ctag> [--debug] [--output <nombre_archivo_salida>]\n");
+        return 0;
+      }
     }
 
     std::ifstream file(filename);
@@ -62,61 +70,62 @@ int main(int argc, char *argv[]) {
 
     file.close();
 
-    std::vector<lexer::Token> tokens = lexer::tokenizer(codigoFuente);
-    if (debug){
-      printf("Total de tokens: %zu\n\n", tokens.size());
-      for (const auto &token : tokens) {
-        printf("Token { %-15s, linea: %d }\n", tokenTypeToString(token.type),
-               token.line);
-      }
-    }
+    std::vector<lexer::Token> tokens;
+    std::vector<std::shared_ptr<ImTag::Tag>> tags;
+    ImTag::StyleSheet styleSheet;
 
-    parser::Parser miParser(tokens);
-    std::vector<std::shared_ptr<ImTag::Tag>> tags = miParser.parse();
-
-    if(debug){
-      for (const auto &parse : tags) {
-        // Imprimir información sobre cada tag parseado
-        printf("Tag parseado: %s, linea: %d\n", typeid(*parse).name(), parse->linea);
-      }
-    }
-    // Fase de traducción a C++
-    std::string codigoCppFinal = "";
-    bool contextoInyectado = false;
-    for (const auto& tag : tags) {
-        if (!contextoInyectado && std::dynamic_pointer_cast<ImTag::CppTag>(tag) == nullptr) {
-            codigoCppFinal += "\n    // [ImTag] Contexto de viewport para unidades de medida\n";
-            codigoCppFinal += "    const ImGuiViewport* __imtag_vp = ImGui::GetMainViewport();\n";
-            codigoCppFinal += "    const float __imtag_vw = __imtag_vp->WorkSize.x;\n";
-            codigoCppFinal += "    const float __imtag_vh = __imtag_vp->WorkSize.y;\n\n";
-            contextoInyectado = true;
+    try {
+      tokens = lexer::tokenizer(codigoFuente);
+      if (debug){
+        printf("Total de tokens: %zu\n\n", tokens.size());
+        for (const auto &token : tokens) {
+          printf("Token { %-15s, linea: %d }\n", tokenTypeToString(token.type),
+                 token.line);
         }
-        codigoCppFinal += tag->traducirACpp();
-    }
-    if(debug){
-      printf("\nCódigo C++ final generado:\n%s\n", codigoCppFinal.c_str());
-    }
+      }
 
-    if (!outputFilename.empty()) {
-      std::ofstream outputFile(outputFilename);
-      if (outputFile.is_open()) {
-        outputFile << codigoCppFinal;
-        outputFile.close();
-        printf("Código C++ generado guardado en: %s\n", outputFilename.c_str());
-      } else {
-        printf("No se pudo abrir el archivo de salida: %s\n", outputFilename.c_str());
+      std::string baseDir = std::filesystem::path(filename).parent_path().string();
+      parser::Parser miParser(tokens, baseDir);
+      tags = miParser.parse();
+      styleSheet = miParser.getStyleSheet();
+
+      if(debug){
+        for (const auto &parse : tags) {
+          // Imprimir información sobre cada tag parseado
+          printf("Tag parseado: %s, linea: %d\n", typeid(*parse).name(), parse->linea);
+        }
       }
-    }else{
-      // Guardar en la misma carpeta con el mismo nombre pero extensión .cpp
-      std::string outputFileName = filename.substr(0, filename.find_last_of('.')) + ".cpp";
-      std::ofstream outputFile(outputFileName);
-      if (outputFile.is_open()) {
-        outputFile << codigoCppFinal;
-        outputFile.close();
-        printf("Código C++ generado guardado en: %s\n", outputFileName.c_str());
-      } else {
-        printf("No se pudo abrir el archivo de salida: %s\n", outputFileName.c_str());
+
+      // Fase de traducción a C++
+      std::string codigoCppFinal = ImTag::generarCodigoCpp(tags, styleSheet);
+      if(debug){
+        printf("\nCódigo C++ final generado:\n%s\n", codigoCppFinal.c_str());
       }
+
+      if (!outputFilename.empty()) {
+        std::ofstream outputFile(outputFilename);
+        if (outputFile.is_open()) {
+          outputFile << codigoCppFinal;
+          outputFile.close();
+          printf("Código C++ generado guardado en: %s\n", outputFilename.c_str());
+        } else {
+          printf("No se pudo abrir el archivo de salida: %s\n", outputFilename.c_str());
+        }
+      }else{
+        // Guardar en la misma carpeta con el mismo nombre pero extensión .cpp
+        std::string outputFileName = filename.substr(0, filename.find_last_of('.')) + ".cpp";
+        std::ofstream outputFile(outputFileName);
+        if (outputFile.is_open()) {
+          outputFile << codigoCppFinal;
+          outputFile.close();
+          printf("Código C++ generado guardado en: %s\n", outputFileName.c_str());
+        } else {
+          printf("No se pudo abrir el archivo de salida: %s\n", outputFileName.c_str());
+        }
+      }
+    } catch (const std::exception& e) {
+      printf("%s\n", e.what());
+      return 1;
     }
   } else {
     printf("Uso: ImTag <archivo.ctag>\n");

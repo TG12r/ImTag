@@ -1,4 +1,5 @@
 #pragma once
+#include "ImTag/style/style_resolver.hpp"
 #include "ImTag/tags/tag.hpp"
 #include <string>
 #include <unordered_map>
@@ -14,8 +15,8 @@ namespace ImTag {
             }
 
             std::string traducirACpp() override { 
-                std::string code = "ImGui::Text(\"" + value + "\");\n";
-                return code;
+                StyleScopeCode estilos = StyleResolver::construirCodigoEstilo(*this, value);
+                return estilos.beforeWidget + "ImGui::Text(\"" + value + "\");\n" + estilos.afterWidget;
             }
         };
 } // namespace ImTag

@@ -13,6 +13,8 @@ Al igual que HTML estructura el contenido de la web, **ImTag** te permite estruc
 * [Mezclar C++ con ImTag (Código Raw)](getting-started.md#mezclar-c-con-imtag)
 * [Estructura de un archivo `.ctag`](getting-started.md#estructura-de-un-archivo-ctag)
 * [Sistema de Unidades de Medida (`vw`, `vh`, `%`, `px`)](unidades-de-medida.md)
+* [Estilos estilo CSS (`<style>`, clases, `:hover`, `style="..."`)](styling.md)
+
 
 
 ### Referencia de Elementos (Tags)
@@ -27,8 +29,15 @@ Los elementos son los bloques de construcción con los que diseñas tu interfaz:
 | [`<spacing />`](tags/spacing.md) | Autocerrado (`<spacing />`) | Añade un espacio o hueco vertical entre elementos (`ImGui::Spacing`). | ✅ Disponible |
 | [`<sameline />`](tags/sameline.md) | Autocerrado (`<sameline />`) | Coloca el siguiente elemento al lado (en horizontal) (`ImGui::SameLine`). | ✅ Disponible |
 | [`<slider />`](tags/slider.md) | Autocerrado (`<slider />`) | Control deslizador para modificar variables numéricas (`ImGui::SliderFloat/Int`). | ✅ Disponible |
+| [`<font />`](tags/font.md) | Autocerrado (`<font />`) | Carga la fuente nítida integrada **Inter** o un `.ttf` personalizado al iniciar ImGui. | ✅ Disponible |
+| [`<box>`](tags/box.md) | Contenedor (`<box>...</box>`) | Agrupa elementos en tarjetas con bordes, fondo o filas automáticas (`display: flex; flex-direction: row;`). | ✅ Disponible |
+
+
 | [`<checkbox />`](tags/checkbox.md) | Autocerrado (`<checkbox />`) | Casilla de verificación para variables booleanas (`ImGui::Checkbox`). | ✅ Disponible |
 | [`<input />`](tags/input.md) | Autocerrado (`<input />`) | Campo de entrada de texto o números (`ImGui::InputText/Int/Float`). | ✅ Disponible |
+| [`<select>`](tags/select.md) | Contenedor (`<select>...</select>`) | Lista desplegable (*ComboBox*) con hijos `<option label="..." />` (`ImGui::BeginCombo`). | ✅ Disponible |
+| [`<colorpicker />`](tags/colorpicker.md) | Autocerrado (`<colorpicker />`) | Selector interactivo de color RGBA / RGB (`ImGui::ColorEdit4/3`). | ✅ Disponible |
+
 
 
 

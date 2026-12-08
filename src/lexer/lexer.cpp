@@ -1,8 +1,31 @@
 #include "ImTag/lexer/lexer.hpp"
 #include <cctype>
 #include <cstdio>
+#include <stdexcept>
+#include <unordered_set>
 
 namespace lexer {
+
+bool esTagValido(const std::string& nombre) {
+    static const std::unordered_set<std::string> tagsConocidos = {
+        "window",
+        "button",
+        "text",
+        "separator",
+        "spacing",
+        "sameline",
+        "slider",
+        "checkbox",
+        "input",
+        "link",
+        "font",
+        "box",
+        "select",
+        "option",
+        "colorpicker"
+    };
+    return tagsConocidos.count(nombre) > 0;
+}
 
 std::string encontrarPalabra(const std::string &codigoFuente, size_t inicio) {
     std::string palabra;
@@ -63,52 +86,114 @@ std::vector<Token> tokenizer(const std::string &codigoFuente) {
 
             if (!esInclude && c == '<' && i + 1 < total &&
                 (std::isalpha(static_cast<unsigned char>(codigoFuente[i + 1])) || codigoFuente[i + 1] == '/')) {
-                emitirCpp();
-
-                int lineaTag = linea;
-                int columnaTag = columna;
-
                 if (codigoFuente[i + 1] == '/') {
-                    // Cierre de tag: </nombreTag>
-                    i += 2; // saltar '<' y '/'
-                    std::string nombre = encontrarPalabra(codigoFuente, i);
-                    i += nombre.length();
+                    std::string nombre = encontrarPalabra(codigoFuente, i + 2);
+                    if (esTagValido(nombre)) {
+                        emitirCpp();
 
-                    // Buscar el '>' que cierra </nombreTag>
-                    while (i < total && codigoFuente[i] != '>') {
-                        if (codigoFuente[i] == '\n') {
-                            linea++;
-                            columna = 1;
-                        } else {
+                        int lineaTag = linea;
+                        int columnaTag = columna;
+
+                        // Cierre de tag: </nombreTag>
+                        i += 2; // saltar '<' y '/'
+                        i += nombre.length();
+
+                        // Buscar el '>' que cierra </nombreTag>
+                        while (i < total && codigoFuente[i] != '>') {
+                            if (codigoFuente[i] == '\n') {
+                                linea++;
+                                columna = 1;
+                            } else {
+                                columna++;
+                            }
+                            i++;
+                        }
+                        if (i < total && codigoFuente[i] == '>') {
+                            i++; // saltar '>'
+                        }
+
+                        vectorReturn.push_back(Token{TokenType::TAG_END, nombre, lineaTag, columnaTag});
+                        continue;
+                    }
+                } else {
+                    std::string nombre = encontrarPalabra(codigoFuente, i + 1);
+                    if (nombre == "style") {
+                        emitirCpp();
+
+                        // Avanzar hasta '>' de apertura <style>
+                        i += 1 + nombre.length();
+                        while (i < total && codigoFuente[i] != '>') {
+                            if (codigoFuente[i] == '\n') {
+                                linea++;
+                                columna = 1;
+                            } else {
+                                columna++;
+                            }
+                            i++;
+                        }
+                        if (i < total && codigoFuente[i] == '>') {
+                            i++;
                             columna++;
                         }
-                        i++;
-                    }
-                    if (i < total && codigoFuente[i] == '>') {
-                        i++; // saltar '>'
+
+                        int lineaInicioStyle = linea;
+                        int columnaInicioStyle = columna;
+                        std::string contenidoStyle;
+                        bool cerrado = false;
+
+                        while (i < total) {
+                            if (codigoFuente.compare(i, 8, "</style>") == 0) {
+                                i += 8;
+                                columna += 8;
+                                cerrado = true;
+                                break;
+                            }
+                            if (codigoFuente[i] == '\n') {
+                                linea++;
+                                columna = 1;
+                            } else {
+                                columna++;
+                            }
+                            contenidoStyle += codigoFuente[i];
+                            i++;
+                        }
+
+                        if (!cerrado) {
+                            throw std::runtime_error(
+                                "Error de sintaxis en línea " + std::to_string(lineaInicioStyle) +
+                                ": falta '</style>' para cerrar el bloque <style>"
+                            );
+                        }
+
+                        vectorReturn.push_back(
+                            Token{TokenType::STYLE_BLOCK, contenidoStyle, lineaInicioStyle, columnaInicioStyle}
+                        );
+                        continue;
                     }
 
-                    vectorReturn.push_back(Token{TokenType::TAG_END, nombre, lineaTag, columnaTag});
-                    continue;
-                } else {
-                    // Apertura de tag: <nombreTag ...
-                    i++; // saltar '<'
-                    std::string nombre = encontrarPalabra(codigoFuente, i);
-                    i += nombre.length();
+                    if (esTagValido(nombre)) {
+                        emitirCpp();
 
-                    vectorReturn.push_back(Token{TokenType::TAG_OPEN, nombre, lineaTag, columnaTag});
-                    enTag = true;
-                    continue;
+                        int lineaTag = linea;
+                        int columnaTag = columna;
+
+                        // Apertura de tag: <nombreTag ...
+                        i++; // saltar '<'
+                        i += nombre.length();
+
+                        vectorReturn.push_back(Token{TokenType::TAG_OPEN, nombre, lineaTag, columnaTag});
+                        enTag = true;
+                        continue;
+                    }
                 }
-            } else {
-                // Es código C++ normal
-                if (bufferCpp.empty()) {
-                    lineaInicioCpp = linea;
-                    columnaInicioCpp = columna;
-                }
-                bufferCpp += c;
-                i++;
             }
+            // Es código C++ normal
+            if (bufferCpp.empty()) {
+                lineaInicioCpp = linea;
+                columnaInicioCpp = columna;
+            }
+            bufferCpp += c;
+            i++;
         } else {
             // MODO DENTRO DE TAG (atributos, '=', comillas, '>', '/>')
             if (std::isspace(static_cast<unsigned char>(c))) {

@@ -21,7 +21,7 @@ int main() {
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-  glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+  glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
   GLFWmonitor *monitor = glfwGetPrimaryMonitor();
   const GLFWvidmode *mode = monitor ? glfwGetVideoMode(monitor) : nullptr;
@@ -31,7 +31,7 @@ int main() {
 
   //  Crear la ventana principal
   GLFWwindow *window =
-      glfwCreateWindow(width, height, "Test ImTag", nullptr, nullptr);
+      glfwCreateWindow(width, height, "ImTag - Guia Interactiva", nullptr, nullptr);
   if (window == nullptr) {
     // Fallback en caso de que OpenGL 4.6 no esté soportado por el driver
     glfwDefaultWindowHints();
@@ -69,10 +69,13 @@ int main() {
   ImGuiIO &io = ImGui::GetIO();
   io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
   io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
-  io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+  // io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
   io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 
   ImGui::StyleColorsDark();
+
+  // Cargar fuente por defecto embebida de ImTag (Inter 18px)
+  <font size="18px" />
 
   // Setup Platform/Renderer backends
   ImGui_ImplGlfw_InitForOpenGL(window, true);
@@ -87,35 +90,116 @@ int main() {
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    // Código ImTag
+    // Código ImTag - Guía Interactiva Crystal UI
+    static int topTab = 0;
+    static int cat = 0;
+    static bool modoOscuro = true;
+    static int clicks = 0;
+    static bool mostrarFlotante = false;
+    static bool modoInteractivo = false;
+    static bool efectoCristal = true;
+    static bool autoGuardar = true;
+    static float progreso = 0.65f;
+    static float suavizado = 0.42f;
+    static int nivel = 5;
+    static char textoNormal[128] = "ImTag";
+    static char claveSecreta[64] = "123456";
+    static int cantidad = 10;
+    static float precio = 19.99f;
+    static int modoIdx = 1;
+    static int prioridadIdx = 0;
+    static float colorAcento[4] = { 0.88f, 0.11f, 0.45f, 1.0f };
 
-    // if(ImGui::Begin("")){
+    <link href="guia.cstyle" />
 
-    //   ImGui::End();
-    // }
-    static bool varBoolCheck = false;
-    static float volumen = 0.5f;
-    static int nivel = 1;
-    static char nombreUsuario[128] = "";
+    <window name="Guia Interactiva ImTag" fullscreen="true" activeWhen="!modoOscuro" activeClass="theme-light">
+      <box class="topbar" activeWhen="!modoOscuro" activeClass="topbar-light">
+        <text value="IMTAG" class="brand" />
+        <button name="Componentes" class="pill-btn" activeWhen="topTab == 0" activeClass="pill-btn-active" onClick="topTab = 0;" />
+        <button name="Estilos" class="pill-btn" activeWhen="topTab == 1" activeClass="pill-btn-active" onClick="topTab = 1;" />
+        <button name="Resumen" class="pill-btn" activeWhen="mostrarFlotante" activeClass="pill-btn-active" onClick="mostrarFlotante = !mostrarFlotante;" />
+        <button name="Tema: Dark / Light" class="btn-magenta" onClick="modoOscuro = !modoOscuro;" />
+      </box>
 
+      <box class="workspace">
+        <box class="sidebar" activeWhen="!modoOscuro" activeClass="sidebar-light">
+          <button name="General" class="side-btn" activeWhen="cat == 0" activeClass="side-btn-active" onClick="cat = 0;" />
+          <button name="Sliders" class="side-btn" activeWhen="cat == 1" activeClass="side-btn-active" onClick="cat = 1;" />
+          <button name="Inputs" class="side-btn" activeWhen="cat == 2" activeClass="side-btn-active" onClick="cat = 2;" />
+          <button name="Selects" class="side-btn" activeWhen="cat == 3" activeClass="side-btn-active" onClick="cat = 3;" />
+          <button name="Configs" class="side-btn" activeWhen="cat == 4" activeClass="side-btn-active" onClick="cat = 4;" />
+        </box>
 
-    <window name="Hola" fullscreen="true">
-      <text value="Hola mundo" />
-      <button name="Click para saludar" onClick="holiii();" />
+        <box class="col">
+          <box class="card" activeWhen="!modoOscuro" activeClass="card-light">
+            <box class="card-hdr">
+              <text value="CONTROLES & CHECKS" class="card-hdr-txt" />
+            </box>
+            <checkbox name="Mostrar ventana resumen" bind="mostrarFlotante" class="ctrl" />
+            <checkbox name="Log en consola al cambiar" bind="modoInteractivo" class="ctrl" onChange="holiii();" />
+            <checkbox name="Bordes estilo cristal" bind="efectoCristal" class="ctrl" />
+            <checkbox name="Auto-guardar configuracion" bind="autoGuardar" class="ctrl" />
+            <separator />
+            <slider label="Progreso (float)" bind="progreso" class="ctrl" min="0.0f" max="1.0f" />
+            <slider label="Nivel (int)" bind="nivel" class="ctrl" min="1" max="20" type="int" />
+            <select label="Prioridad" bind="prioridadIdx" class="ctrl">
+              <option label="Manual" />
+              <option label="Automatico" />
+              <option label="Adaptativo" />
+            </select>
+          </box>
+        </box>
 
-      <separator />
-      <spacing />
+        <box class="col">
+          <box class="card" activeWhen="!modoOscuro" activeClass="card-light">
+            <box class="card-hdr">
+              <text value="PERFIL & ENTRADAS" class="card-hdr-txt" />
+            </box>
+            <select label="Modo de render" bind="modoIdx" class="ctrl">
+              <option label="Rendimiento" />
+              <option label="Balanceado" />
+              <option label="Ultra" />
+            </select>
+            <input label="Nombre" bind="textoNormal" class="ctrl" />
+            <input label="Contrasena" bind="claveSecreta" class="ctrl" password="true" />
+            <input label="Solo lectura" bind="textoNormal" class="ctrl" readOnly="true" />
+            <colorpicker label="Color personalizado" bind="colorAcento" class="ctrl" noInputs="true" />
+          </box>
 
-      <checkbox name="ejemplo checkbox" bind="varBoolCheck" onChange="holiii()"/>
-
-      <spacing />
-
-      <slider label="Volumen (float)" bind="volumen" min="0.0f" max="1.0f" />
-      <slider label="Nivel (int)" bind="nivel" min="1" max="10" type="int" />
-      <spacing />
-      <input label="Tu Nombre" bind="nombreUsuario" />
-
+          <box class="card" activeWhen="!modoOscuro" activeClass="card-light">
+            <box class="card-hdr">
+              <text value="COMPORTAMIENTO & ACCIONES" class="card-hdr-txt" />
+            </box>
+            <slider label="Suavizado" bind="suavizado" class="ctrl" min="0.0f" max="1.0f" />
+            <input label="Cantidad (int)" bind="cantidad" class="ctrl" type="int" />
+            <input label="Precio (float)" bind="precio" class="ctrl" type="float" />
+            <box class="workspace">
+              <button name="+1 Click" class="btn-magenta" onClick="clicks++;" />
+              <button name="Reiniciar" class="pill-btn" onClick="clicks = 0;" />
+              <button name="Bloqueado" class="pill-btn" disabled="true" />
+            </box>
+            ImGui::Text("Clicks: %d | Tema: %s | Tab: %d | Cat: %d", clicks, modoOscuro ? "DARK" : "LIGHT", topTab, cat);
+          </box>
+        </box>
+      </box>
     </window>
+
+    if (mostrarFlotante) {
+      <window id="ventana-flotante" name="Resumen en Vivo" x="56vw" y="14vh" width="38vw" height="52vh" open="&mostrarFlotante">
+        <text value="Estado en tiempo real" class="subtitulo" />
+        <separator />
+        <spacing />
+        ImGui::Text("Texto: %s", textoNormal);
+        ImGui::Text("Clicks: %d", clicks);
+        ImGui::Text("Progreso: %.2f | Nivel: %d", progreso, nivel);
+        ImGui::Text("Cantidad: %d | Precio: %.2f", cantidad, precio);
+        ImGui::Text("Modo: %d | Prioridad: %d", modoIdx, prioridadIdx);
+        <spacing />
+        <separator />
+        <spacing />
+        <button name="Cerrar resumen" class="btn-magenta" onClick="mostrarFlotante = false;" />
+      </window>
+    }
     
     // Fin Código ImTag
 
